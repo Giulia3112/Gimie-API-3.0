@@ -1,17 +1,20 @@
 {
   "name": "gimie-api",
-  "version": "1.0.0",
-  "description": "API para o projeto Gimie",
-  "main": "index.js",
+  "version": "2.0.0",
+  "description": "API para o projeto Gimie com suporte a banco de dados e múltiplas moedas",
+  "main": "server.js",
   "scripts": {
-    "start": "node index.js"
+    "start": "node server.js",
+    "dev": "node server.js",
+    "deploy": "node server.js"
   },
-  "keywords": [],
+  "keywords": ["api", "price-extraction", "multi-currency", "database"],
   "author": "Bruna Alvares",
   "license": "ISC",
   "dependencies": {
     "express": "^5.1.0",
     "cors": "^2.8.5",
-    "axios": "^1.10.0"
+    "axios": "^1.10.0",
+    "better-sqlite3": "^11.7.0"
   }
 }
