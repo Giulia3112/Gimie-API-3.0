@@ -3,9 +3,12 @@ import 'package:http/http.dart' as http;
 import 'package:gimie/models/product.dart';
 
 class ApiService {
-  // Altere para o IP/URL do seu servidor
-  static const String baseUrl = 'http://localhost:3000/api';
+  // URL da API em produção (Railway)
+  static const String baseUrl = 'https://web-production-3495.up.railway.app/api';
+  
+  // URLs alternativas para desenvolvimento local:
   // Para emulador Android: 'http://10.0.2.2:3000/api'
+  // Para iOS Simulator: 'http://localhost:3000/api'
   // Para dispositivo físico: 'http://SEU_IP_LOCAL:3000/api'
 
   Future<List<Product>> getProducts() async {
