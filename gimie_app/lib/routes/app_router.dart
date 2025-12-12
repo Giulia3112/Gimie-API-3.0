@@ -10,11 +10,34 @@ import 'package:gimie/screens/profile_screen.dart';
 import 'package:gimie/screens/settings_overlay.dart';
 import 'package:gimie/screens/pastes_categories_screen.dart';
 import 'package:gimie/screens/pastes_items_screen.dart';
+import 'package:gimie/screens/post_detail_screen.dart';
+import 'package:gimie/services/onboarding_service.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
-    initialLocation: '/login',
+    initialLocation: '/',
+    redirect: (context, state) async {
+      final hasSeenOnboarding = await OnboardingService.hasSeenOnboarding();
+      final location = state.uri.path;
+
+      // Se está na raiz, redireciona baseado no estado do onboarding
+      if (location == '/') {
+        return hasSeenOnboarding ? '/login' : '/onboarding';
+      }
+
+      // Permite acesso direto às rotas se já estiverem navegando
+      return null;
+    },
     routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) {
+          // Esta rota nunca será exibida devido ao redirect
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        },
+      ),
       GoRoute(
         path: '/login',
         builder: (context, state) => const LoginScreen(),
@@ -76,6 +99,13 @@ class AppRouter {
             categoryId: categoryId,
             userId: userId,
           );
+        },
+      ),
+      GoRoute(
+        path: '/post/:postId',
+        builder: (context, state) {
+          final postId = state.pathParameters['postId']!;
+          return PostDetailScreen(postId: postId);
         },
       ),
     ],

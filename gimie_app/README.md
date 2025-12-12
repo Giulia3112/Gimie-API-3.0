@@ -42,8 +42,18 @@ App Flutter conectado à API Gimie para gerenciamento de produtos e wishlists.
    ```
 
 5. **Execute o app:**
+   
+   **IMPORTANTE:** Execute sempre da pasta `gimie_app`!
+   
    ```bash
-   flutter run
+   cd gimie_app
+   flutter run -d chrome
+   ```
+   
+   Ou para ver dispositivos disponíveis:
+   ```bash
+   flutter devices
+   flutter run -d web
    ```
 
 ## 📱 Estrutura do Projeto

@@ -58,146 +58,155 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                  const SizedBox(height: 40),
-                  // Logo no topo
-                  _buildLogo(),
-                  const SizedBox(height: 40),
-                  // Título "Gimie"
-                  Text(
-                    'Gimie',
-                    style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                          color: AppTheme.primary,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 48,
-                        ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  // Subtítulo
-                  Text(
-                    'Connecting people through common wishes',
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: AppTheme.primary,
-                          fontSize: 16,
-                        ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 60),
-                  // Campo de Email
-                  TextFormField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      hintText: 'seu@email.com',
-                      prefixIcon: Icon(Icons.email_outlined),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Por favor, insira seu email';
-                      }
-                      if (!value.contains('@')) {
-                        return 'Email inválido';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 24),
-                  // Campo de Senha
-                  TextFormField(
-                    controller: _passwordController,
-                    obscureText: _obscurePassword,
-                    decoration: InputDecoration(
-                      labelText: 'Senha',
-                      hintText: '••••••••',
-                      prefixIcon: const Icon(Icons.lock_outlined),
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            _obscurePassword = !_obscurePassword;
-                          });
+                    const SizedBox(height: 40),
+                    // Logo no topo
+                    _buildLogo(),
+                    const SizedBox(height: 40),
+                    // Logo "Gimie"
+                    Center(
+                      child: Image.asset(
+                        'assets/images/Gimie_logo_big_raspberry.png',
+                        width: 200,
+                        height: 80,
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Text(
+                            'Gimie',
+                            style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                                  color: AppTheme.primary,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 48,
+                                ),
+                            textAlign: TextAlign.center,
+                          );
                         },
                       ),
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Por favor, insira sua senha';
-                      }
-                      if (value.length < 6) {
-                        return 'Senha deve ter pelo menos 6 caracteres';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  // Esqueceu a senha
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () {
-                        // TODO: Implementar recuperação de senha
+                    const SizedBox(height: 16),
+                    // Subtítulo
+                    Text(
+                      'Connecting people through common wishes',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            color: AppTheme.primary,
+                            fontSize: 16,
+                          ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 60),
+                    // Campo de Email
+                    TextFormField(
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(
+                        labelText: 'Email',
+                        hintText: 'seu@email.com',
+                        prefixIcon: Icon(Icons.email_outlined),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Por favor, insira seu email';
+                        }
+                        if (!value.contains('@')) {
+                          return 'Email inválido';
+                        }
+                        return null;
                       },
-                      child: Text(
-                        'Esqueceu a senha?',
-                        style: TextStyle(
-                          color: AppTheme.primary,
-                          fontSize: 14,
+                    ),
+                    const SizedBox(height: 24),
+                    // Campo de Senha
+                    TextFormField(
+                      controller: _passwordController,
+                      obscureText: _obscurePassword,
+                      decoration: InputDecoration(
+                        labelText: 'Senha',
+                        hintText: '••••••••',
+                        prefixIcon: const Icon(Icons.lock_outlined),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscurePassword
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscurePassword = !_obscurePassword;
+                            });
+                          },
                         ),
                       ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Por favor, insira sua senha';
+                        }
+                        if (value.length < 6) {
+                          return 'Senha deve ter pelo menos 6 caracteres';
+                        }
+                        return null;
+                      },
                     ),
-                  ),
-                  const SizedBox(height: 100), // Espaço para o botão fixo
-                  // Divisor
-                  Row(
-                    children: [
-                      Expanded(child: Divider(color: AppTheme.grayMedium)),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                    const SizedBox(height: 16),
+                    // Esqueceu a senha
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () {
+                          // TODO: Implementar recuperação de senha
+                        },
                         child: Text(
-                          'ou',
+                          'Esqueceu a senha?',
                           style: TextStyle(
-                            color: AppTheme.textSecondary,
+                            color: AppTheme.primary,
                             fontSize: 14,
                           ),
                         ),
                       ),
-                      Expanded(child: Divider(color: AppTheme.grayMedium)),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  // Botão Criar Conta
-                  TextButton(
-                    onPressed: () {
-                      // TODO: Navegar para tela de cadastro
-                      // context.go('/signup');
-                    },
-                    child: RichText(
-                      textAlign: TextAlign.center,
-                      text: TextSpan(
-                        style: TextStyle(
-                          color: AppTheme.textSecondary,
-                          fontSize: 14,
-                        ),
-                        children: [
-                          const TextSpan(text: 'Não tem uma conta? '),
-                          TextSpan(
-                            text: 'Criar conta',
+                    ),
+                    const SizedBox(height: 100), // Espaço para o botão fixo
+                    // Divisor
+                    Row(
+                      children: [
+                        Expanded(child: Divider(color: AppTheme.grayMedium)),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(
+                            'ou',
                             style: TextStyle(
-                              color: AppTheme.primary,
-                              fontWeight: FontWeight.w600,
+                              color: AppTheme.textSecondary,
+                              fontSize: 14,
                             ),
                           ),
-                        ],
+                        ),
+                        Expanded(child: Divider(color: AppTheme.grayMedium)),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    // Botão Criar Conta
+                    TextButton(
+                      onPressed: () {
+                        // TODO: Navegar para tela de cadastro
+                        // context.go('/signup');
+                      },
+                      child: RichText(
+                        textAlign: TextAlign.center,
+                        text: TextSpan(
+                          style: TextStyle(
+                            color: AppTheme.textSecondary,
+                            fontSize: 14,
+                          ),
+                          children: [
+                            const TextSpan(text: 'Não tem uma conta? '),
+                            TextSpan(
+                              text: 'Criar conta',
+                              style: TextStyle(
+                                color: AppTheme.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                    ],
-                  ),
+                  ],
                 ),
               ),
             ),
@@ -261,8 +270,8 @@ class _LoginScreenState extends State<LoginScreen> {
       onTap: onPressed,
       child: SvgPicture.asset(
         'assets/images/Next_page.svg',
-        width: 140,
-        height: 60,
+        width: 220,
+        height: 90,
         fit: BoxFit.contain,
         colorFilter: onPressed == null
             ? ColorFilter.mode(
@@ -271,7 +280,7 @@ class _LoginScreenState extends State<LoginScreen> {
               )
             : null,
         placeholderBuilder: (context) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 24),
           decoration: BoxDecoration(
             color: onPressed != null ? AppTheme.primary : AppTheme.grayMedium,
             borderRadius: BorderRadius.circular(30),
@@ -287,7 +296,7 @@ class _LoginScreenState extends State<LoginScreen> {
             'Entrar →',
             style: TextStyle(
               color: AppTheme.white,
-              fontSize: 16,
+              fontSize: 20,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -295,7 +304,7 @@ class _LoginScreenState extends State<LoginScreen> {
         errorBuilder: (context, error, stackTrace) {
           // Fallback se SVG não carregar
           return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 24),
             decoration: BoxDecoration(
               color: onPressed != null ? AppTheme.primary : AppTheme.grayMedium,
               borderRadius: BorderRadius.circular(30),
@@ -311,7 +320,7 @@ class _LoginScreenState extends State<LoginScreen> {
               'Entrar →',
               style: TextStyle(
                 color: AppTheme.white,
-                fontSize: 16,
+                fontSize: 20,
                 fontWeight: FontWeight.w600,
               ),
             ),
