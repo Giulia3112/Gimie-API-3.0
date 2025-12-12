@@ -50,14 +50,14 @@ class _LoginScreenState extends State<LoginScreen> {
       body: SafeArea(
         child: Stack(
           children: [
+            // Conteúdo scrollável
             SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                   const SizedBox(height: 40),
                   // Logo no topo
                   _buildLogo(),
@@ -151,27 +151,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                  const Spacer(),
-                  // Botão de Login (usando asset Next_page.svg) - canto inferior direito
-                  Padding(
-                    padding: const EdgeInsets.only(right: 24, bottom: 24),
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: _buildNextButton(
-                        onPressed: _isLoading ? null : _handleLogin,
-                      ),
-                    ),
-                  ),
-                  if (_isLoading)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: const Center(
-                        child: CircularProgressIndicator(
-                          valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primary),
-                        ),
-                      ),
-                    ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 100), // Espaço para o botão fixo
                   // Divisor
                   Row(
                     children: [
