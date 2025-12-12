@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:gimie/theme/app_theme.dart';
 import 'package:gimie/data/mock_data.dart';
 import 'package:gimie/providers/product_provider.dart';
+import 'package:gimie/models/category.dart';
 
 class PastesItemsScreen extends StatefulWidget {
   final String categoryId;
