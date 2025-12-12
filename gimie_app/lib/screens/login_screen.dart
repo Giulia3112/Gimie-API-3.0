@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gimie/theme/app_theme.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -55,7 +56,10 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: 80),
+                  const SizedBox(height: 40),
+                  // Logo no topo
+                  _buildLogo(),
+                  const SizedBox(height: 40),
                   // Título "Gimie"
                   Text(
                     'Gimie',
@@ -146,11 +150,17 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 40),
-                  // Botão de Login (estilo orgânico)
-                  _buildOrganicButton(
-                    text: _isLoading ? 'Entrando...' : 'Entrar →',
+                  // Botão de Login (usando asset Next_page.svg)
+                  _buildNextButton(
                     onPressed: _isLoading ? null : _handleLogin,
                   ),
+                  if (_isLoading)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 16),
+                      child: const CircularProgressIndicator(
+                        valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primary),
+                      ),
+                    ),
                   const SizedBox(height: 24),
                   // Divisor
                   Row(
@@ -205,48 +215,76 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildOrganicButton({
-    required String text,
+  Widget _buildLogo() {
+    return Center(
+      child: SvgPicture.asset(
+        'assets/images/top_screen_logo_raspberry.svg',
+        width: 120,
+        height: 120,
+        fit: BoxFit.contain,
+        placeholderBuilder: (context) => Image.asset(
+          'assets/images/top_screen_logo_raspberry.png',
+          width: 120,
+          height: 120,
+          fit: BoxFit.contain,
+          errorBuilder: (context, error, stackTrace) {
+            return Container(
+              width: 120,
+              height: 120,
+              decoration: BoxDecoration(
+                color: AppTheme.primary.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNextButton({
     required VoidCallback? onPressed,
   }) {
-    return GestureDetector(
-      onTap: onPressed,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 18),
-        decoration: BoxDecoration(
-          color: onPressed != null ? AppTheme.primary : AppTheme.grayMedium,
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(
-            color: (onPressed != null
-                    ? AppTheme.primary
-                    : AppTheme.grayMedium)
-                .withOpacity(0.3),
-            width: 1,
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (_isLoading)
-              const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(AppTheme.white),
+    return Align(
+      alignment: Alignment.centerRight,
+      child: GestureDetector(
+        onTap: onPressed,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+          child: SvgPicture.asset(
+            'assets/images/Next_page.svg',
+            width: 120,
+            height: 50,
+            fit: BoxFit.contain,
+            colorFilter: onPressed == null
+                ? ColorFilter.mode(
+                    AppTheme.grayMedium,
+                    BlendMode.srcIn,
+                  )
+                : null,
+            placeholderBuilder: (context) => Container(
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+              decoration: BoxDecoration(
+                color: onPressed != null ? AppTheme.primary : AppTheme.grayMedium,
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(
+                  color: (onPressed != null
+                          ? AppTheme.primary
+                          : AppTheme.grayMedium)
+                      .withOpacity(0.3),
+                  width: 1,
                 ),
-              )
-            else
-              Text(
-                text,
-                style: const TextStyle(
+              ),
+              child: const Text(
+                'Entrar →',
+                style: TextStyle(
                   color: AppTheme.white,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-          ],
+            ),
+          ),
         ),
       ),
     );

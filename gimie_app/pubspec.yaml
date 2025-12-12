@@ -23,6 +23,7 @@ dependencies:
   # Utilitários
   intl: ^0.19.0
   cached_network_image: ^3.3.0
+  flutter_svg: ^2.0.0
   
   # Ícones
   cupertino_icons: ^1.0.6
@@ -34,4 +35,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  
+  # Assets (imagens, ícones, etc.)
+  assets:
+    - assets/images/
+    - assets/icons/
+    - assets/illustrations/
 
