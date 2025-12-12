@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gimie/screens/login_screen.dart';
 import 'package:gimie/screens/onboarding_screen.dart';
 import 'package:gimie/screens/main_shell.dart';
 import 'package:gimie/screens/feed_screen.dart';
