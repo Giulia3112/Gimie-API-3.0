@@ -149,16 +149,24 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 40),
-                  // Botão de Login (usando asset Next_page.svg)
-                  _buildNextButton(
-                    onPressed: _isLoading ? null : _handleLogin,
+                  const Spacer(),
+                  // Botão de Login (usando asset Next_page.svg) - canto inferior direito
+                  Padding(
+                    padding: const EdgeInsets.only(right: 24, bottom: 24),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: _buildNextButton(
+                        onPressed: _isLoading ? null : _handleLogin,
+                      ),
+                    ),
                   ),
                   if (_isLoading)
                     Padding(
-                      padding: const EdgeInsets.only(top: 16),
-                      child: const CircularProgressIndicator(
-                        valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primary),
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: const Center(
+                        child: CircularProgressIndicator(
+                          valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primary),
+                        ),
                       ),
                     ),
                   const SizedBox(height: 24),
@@ -245,47 +253,66 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget _buildNextButton({
     required VoidCallback? onPressed,
   }) {
-    return Align(
-      alignment: Alignment.centerRight,
-      child: GestureDetector(
-        onTap: onPressed,
-        child: Container(
+    return GestureDetector(
+      onTap: onPressed,
+      child: SvgPicture.asset(
+        'assets/images/Next_page.svg',
+        width: 140,
+        height: 60,
+        fit: BoxFit.contain,
+        colorFilter: onPressed == null
+            ? ColorFilter.mode(
+                AppTheme.grayMedium,
+                BlendMode.srcIn,
+              )
+            : null,
+        placeholderBuilder: (context) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-          child: SvgPicture.asset(
-            'assets/images/Next_page.svg',
-            width: 120,
-            height: 50,
-            fit: BoxFit.contain,
-            colorFilter: onPressed == null
-                ? ColorFilter.mode(
-                    AppTheme.grayMedium,
-                    BlendMode.srcIn,
-                  )
-                : null,
-            placeholderBuilder: (context) => Container(
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-              decoration: BoxDecoration(
-                color: onPressed != null ? AppTheme.primary : AppTheme.grayMedium,
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(
-                  color: (onPressed != null
-                          ? AppTheme.primary
-                          : AppTheme.grayMedium)
-                      .withOpacity(0.3),
-                  width: 1,
-                ),
-              ),
-              child: const Text(
-                'Entrar →',
-                style: TextStyle(
-                  color: AppTheme.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+          decoration: BoxDecoration(
+            color: onPressed != null ? AppTheme.primary : AppTheme.grayMedium,
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(
+              color: (onPressed != null
+                      ? AppTheme.primary
+                      : AppTheme.grayMedium)
+                  .withOpacity(0.3),
+              width: 1,
+            ),
+          ),
+          child: const Text(
+            'Entrar →',
+            style: TextStyle(
+              color: AppTheme.white,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
+        errorBuilder: (context, error, stackTrace) {
+          // Fallback se SVG não carregar
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+            decoration: BoxDecoration(
+              color: onPressed != null ? AppTheme.primary : AppTheme.grayMedium,
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(
+                color: (onPressed != null
+                        ? AppTheme.primary
+                        : AppTheme.grayMedium)
+                    .withOpacity(0.3),
+                width: 1,
+              ),
+            ),
+            child: const Text(
+              'Entrar →',
+              style: TextStyle(
+                color: AppTheme.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          );
+        },
       ),
     );
   }
