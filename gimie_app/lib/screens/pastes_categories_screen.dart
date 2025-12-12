@@ -5,7 +5,9 @@ import 'package:gimie/theme/app_theme.dart';
 import 'package:gimie/data/mock_data.dart';
 
 class PastesCategoriesScreen extends StatelessWidget {
-  const PastesCategoriesScreen({super.key});
+  final String? userId;
+
+  const PastesCategoriesScreen({super.key, this.userId});
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +36,10 @@ class PastesCategoriesScreen extends StatelessWidget {
         itemCount: MockData.categories.length,
         itemBuilder: (context, index) {
           final category = MockData.categories[index];
-          return _CategoryCard(category: category);
+          return _CategoryCard(
+            category: category,
+            userId: userId,
+          );
         },
       ),
     );
@@ -43,13 +48,18 @@ class PastesCategoriesScreen extends StatelessWidget {
 
 class _CategoryCard extends StatelessWidget {
   final category;
+  final String? userId;
 
-  const _CategoryCard({required this.category});
+  const _CategoryCard({
+    required this.category,
+    this.userId,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final userIdParam = userId != null ? '?userId=$userId' : '';
     return GestureDetector(
-      onTap: () => context.go('/pastes/${category.id}'),
+      onTap: () => context.go('/pastes/${category.id}$userIdParam'),
       child: Container(
         decoration: BoxDecoration(
           color: AppTheme.white,

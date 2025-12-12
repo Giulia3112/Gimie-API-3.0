@@ -9,8 +9,13 @@ import 'package:gimie/models/category.dart';
 
 class PastesItemsScreen extends StatefulWidget {
   final String categoryId;
+  final String? userId; // ID do usuário do perfil sendo visualizado
 
-  const PastesItemsScreen({super.key, required this.categoryId});
+  const PastesItemsScreen({
+    super.key,
+    required this.categoryId,
+    this.userId,
+  });
 
   @override
   State<PastesItemsScreen> createState() => _PastesItemsScreenState();
@@ -34,6 +39,12 @@ class _PastesItemsScreenState extends State<PastesItemsScreen> {
     } catch (e) {
       return null;
     }
+  }
+
+  // Verifica se é o perfil do próprio usuário
+  bool get _isOwnProfile {
+    final String userId = widget.userId ?? MockData.currentUser.id;
+    return userId == MockData.currentUser.id;
   }
 
   @override
@@ -70,7 +81,10 @@ class _PastesItemsScreenState extends State<PastesItemsScreen> {
               itemCount: products.length,
               itemBuilder: (context, index) {
                 final product = products[index];
-                return _ProductCard(product: product);
+                return _ProductCard(
+                  product: product,
+                  isOwnProfile: _isOwnProfile,
+                );
               },
             ),
     );
@@ -79,8 +93,12 @@ class _PastesItemsScreenState extends State<PastesItemsScreen> {
 
 class _ProductCard extends StatelessWidget {
   final product;
+  final bool isOwnProfile;
 
-  const _ProductCard({required this.product});
+  const _ProductCard({
+    required this.product,
+    required this.isOwnProfile,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -123,24 +141,28 @@ class _ProductCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                // Botão +
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    decoration: const BoxDecoration(
-                      color: AppTheme.orange,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.add,
-                      color: AppTheme.white,
-                      size: 20,
+                // Botão + (apenas se não for o próprio perfil)
+                if (!isOwnProfile)
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: GestureDetector(
+                      onTap: () => _showAddToPasteModal(context),
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: const BoxDecoration(
+                          color: AppTheme.orange,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.add,
+                          color: AppTheme.white,
+                          size: 20,
+                        ),
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           ),
@@ -198,6 +220,103 @@ class _ProductCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  void _showAddToPasteModal(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        decoration: const BoxDecoration(
+          color: AppTheme.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Adicionar à pasta',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Escolha em qual pasta deseja salvar este produto:',
+              style: TextStyle(
+                fontSize: 14,
+                color: AppTheme.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 24),
+            // Lista de categorias/pastas disponíveis
+            ...MockData.categories.map<Widget>((category) {
+              return ListTile(
+                leading: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: AppTheme.grayLight,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.folder,
+                    color: AppTheme.primary,
+                  ),
+                ),
+                title: Text(
+                  category.name,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                subtitle: Text(
+                  '${category.wishesCount} itens',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+                trailing: const Icon(
+                  Icons.chevron_right,
+                  color: AppTheme.textSecondary,
+                ),
+                onTap: () {
+                  // TODO: Implementar lógica de adicionar produto à pasta
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Produto adicionado à pasta "${category.name}"'),
+                      backgroundColor: AppTheme.primary,
+                    ),
+                  );
+                },
+              );
+            }).toList(),
+            const SizedBox(height: 16),
+            // Botão cancelar
+            SizedBox(
+              width: double.infinity,
+              child: TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text(
+                  'Cancelar',
+                  style: TextStyle(
+                    color: AppTheme.textSecondary,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

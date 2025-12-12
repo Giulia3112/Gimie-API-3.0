@@ -62,13 +62,20 @@ class AppRouter {
       ),
       GoRoute(
         path: '/pastes',
-        builder: (context, state) => const PastesCategoriesScreen(),
+        builder: (context, state) {
+          final userId = state.uri.queryParameters['userId'];
+          return PastesCategoriesScreen(userId: userId);
+        },
       ),
       GoRoute(
         path: '/pastes/:categoryId',
         builder: (context, state) {
           final categoryId = state.pathParameters['categoryId']!;
-          return PastesItemsScreen(categoryId: categoryId);
+          final userId = state.uri.queryParameters['userId'];
+          return PastesItemsScreen(
+            categoryId: categoryId,
+            userId: userId,
+          );
         },
       ),
     ],

@@ -104,7 +104,7 @@ class ProfileScreen extends StatelessWidget {
                     child: _buildCategoryCard(
                       icon: Icons.bookmark,
                       label: 'Pastes',
-                      onTap: () => context.go('/pastes'),
+                      onTap: () => context.go('/pastes?userId=$userId'),
                     ),
                   ),
                   const SizedBox(width: 16),
