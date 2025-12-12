@@ -55,10 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: 60),
-                  // Logo/Ícone (usar asset se disponível)
-                  _buildLogo(),
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 80),
                   // Título "Gimie"
                   Text(
                     'Gimie',
@@ -202,34 +199,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ],
               ),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLogo() {
-    // Tentar usar asset, senão usar placeholder
-    return Center(
-      child: Container(
-        width: 80,
-        height: 80,
-        decoration: BoxDecoration(
-          color: AppTheme.primary.withOpacity(0.1),
-          shape: BoxShape.circle,
-        ),
-        child: ClipOval(
-          child: Image.asset(
-            'assets/images/logo.png',
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) {
-              // Placeholder se asset não existir
-              return Icon(
-                Icons.favorite,
-                size: 40,
-                color: AppTheme.primary,
-              );
-            },
           ),
         ),
       ),
