@@ -48,14 +48,16 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       backgroundColor: AppTheme.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
+        child: Stack(
+          children: [
+            SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
                   const SizedBox(height: 40),
                   // Logo no topo
                   _buildLogo(),
@@ -214,10 +216,32 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                ],
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
+            // Botão Next fixo no canto inferior direito
+            Positioned(
+              bottom: 24,
+              right: 24,
+              child: _buildNextButton(
+                onPressed: _isLoading ? null : _handleLogin,
+              ),
+            ),
+            // Loading indicator
+            if (_isLoading)
+              Positioned(
+                bottom: 100,
+                left: 0,
+                right: 0,
+                child: const Center(
+                  child: CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primary),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
