@@ -17,6 +17,10 @@
   ],
   "author": "Bruna Alvares",
   "license": "ISC",
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
   "dependencies": {
     "axios": "^1.10.0",
     "better-sqlite3": "^11.7.0",
