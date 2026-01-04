@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "deploy": "node server.js"
+    "deploy": "node server.js",
+    "test": "node test_api.js"
   },
   "keywords": ["api", "price-extraction", "multi-currency", "database"],
   "author": "Bruna Alvares",
@@ -15,6 +16,11 @@
     "express": "^5.1.0",
     "cors": "^2.8.5",
     "axios": "^1.10.0",
-    "better-sqlite3": "^11.7.0"
+    "better-sqlite3": "^11.7.0",
+    "helmet": "^7.1.0",
+    "express-rate-limit": "^7.1.5",
+    "compression": "^1.7.4",
+    "node-cache": "^5.1.2",
+    "validator": "^13.11.0"
   }
 }
