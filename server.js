@@ -6,7 +6,7 @@ const compression = require('compression');
 const rateLimit = require('express-rate-limit');
 const NodeCache = require('node-cache');
 const db = require('./database');
-const { extrairPreco } = require('./priceExtractor');
+const { extrairPreco, extrairPrecoDeJS, extrairPrecoDeHTML, extrairPrecoDeURL } = require('./priceExtractor');
 const { convertCurrency, convertProductPrice, getCurrentExchangeRates } = require('./currencyConverter');
 const { validateUrl, validateProduct, validateId, validateCurrency } = require('./validators');
 
@@ -283,8 +283,19 @@ app.post('/api/links', createProductLimiter, async (req, res, next) => {
       return res.status(200).json(produtoExistente);
     }
 
-    // Extrair dados da URL usando microlink
+    // Extrair preço com extração detalhada desde a primeira tentativa
+    // 1. PRIMEIRO: Tentar fetch direto (extração detalhada com meta tags, seletores CSS, JSON-LD)
+    let precoInfo = null;
+    try {
+      precoInfo = await extrairPrecoDeURL(url, { enableDirectFetch: true, timeoutMs: 10000 });
+    } catch (error) {
+      console.warn('Erro ao fazer fetch direto:', error.message);
+    }
+    
+    // 2. Extrair dados da URL usando microlink (para título, imagem, etc.)
     let response;
+    let data = { title: '', description: '', image: { url: '' }, url: url };
+    
     try {
       response = await axios.get(`https://api.microlink.io/?url=${encodeURIComponent(url)}`, {
         timeout: 10000,
@@ -292,20 +303,30 @@ app.post('/api/links', createProductLimiter, async (req, res, next) => {
           'User-Agent': 'Gimie-API/2.0'
         }
       });
+      data = response.data.data;
+      
+      // Se ainda não encontrou preço, tentar extrair do HTML do Microlink
+      if (!precoInfo && data.html) {
+        // Tentar extrair de HTML (meta tags, seletores CSS, JSON-LD)
+        precoInfo = extrairPrecoDeHTML(data.html);
+        
+        // Se não encontrou em HTML, tentar extrair de código JavaScript
+        if (!precoInfo) {
+          precoInfo = extrairPrecoDeJS(data.html);
+        }
+      }
     } catch (error) {
       if (error.code === 'ECONNABORTED') {
-        return res.status(504).json({ 
-          error: 'Timeout ao extrair dados da URL',
-          message: 'O serviço de extração demorou muito para responder'
-        });
+        console.warn('Timeout no Microlink, continuando com dados já extraídos');
+      } else {
+        console.warn('Erro no Microlink:', error.message);
       }
-      throw error;
     }
-
-    const data = response.data.data;
-
-    // Extrair preço com suporte a múltiplas moedas
-    const precoInfo = extrairPreco(data.description || data.title || '');
+    
+    // 3. Como último recurso, tentar extrair de texto normal
+    if (!precoInfo) {
+      precoInfo = extrairPreco(data.description || data.title || '');
+    }
     
     const novoProduto = {
       nome: data.title || 'Sem título',
@@ -315,6 +336,11 @@ app.post('/api/links', createProductLimiter, async (req, res, next) => {
       imagem: data.image?.url || '',
       url: data.url || url
     };
+    
+    // Log da fonte do preço (para debug)
+    if (precoInfo?.source) {
+      console.log(`✅ Preço extraído via: ${precoInfo.source}`);
+    }
 
     // Validar produto antes de salvar
     const productValidation = validateProduct(novoProduto);
@@ -364,17 +390,39 @@ app.put('/api/links/:id', async (req, res, next) => {
       }
     }
 
-    // Se houver URL, extrair preço novamente
+    // Se houver URL, extrair preço novamente com extração detalhada
     let precoInfo = null;
     if (url) {
+      // 1. PRIMEIRO: Tentar fetch direto (extração detalhada)
       try {
-        const response = await axios.get(`https://api.microlink.io/?url=${encodeURIComponent(url)}`, {
-          timeout: 10000
-        });
-        const data = response.data.data;
-        precoInfo = extrairPreco(data.description || data.title || '');
+        precoInfo = await extrairPrecoDeURL(url, { enableDirectFetch: true, timeoutMs: 10000 });
       } catch (error) {
-        console.warn('Erro ao atualizar preço:', error.message);
+        console.warn('Erro ao fazer fetch direto:', error.message);
+      }
+      
+      // 2. Se não encontrou, tentar Microlink como fallback
+      if (!precoInfo) {
+        try {
+          const response = await axios.get(`https://api.microlink.io/?url=${encodeURIComponent(url)}`, {
+            timeout: 10000
+          });
+          const data = response.data.data;
+          
+          // Tentar extrair de HTML do Microlink
+          if (data.html) {
+            precoInfo = extrairPrecoDeHTML(data.html);
+            if (!precoInfo) {
+              precoInfo = extrairPrecoDeJS(data.html);
+            }
+          }
+          
+          // Como último recurso, tentar extrair de texto normal
+          if (!precoInfo) {
+            precoInfo = extrairPreco(data.description || data.title || '');
+          }
+        } catch (error) {
+          console.warn('Erro ao atualizar preço:', error.message);
+        }
       }
     }
 

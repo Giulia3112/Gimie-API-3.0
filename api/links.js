@@ -1,5 +1,5 @@
 const axios = require('axios');
-const { extrairPreco } = require('../priceExtractor');
+const { extrairPreco, extrairPrecoDeJS, extrairPrecoDeHTML, extrairPrecoDeURL } = require('../priceExtractor');
 
 // Para ambientes serverless, usar array em memória
 // Em produção, considere usar um banco de dados externo (PostgreSQL, MongoDB, etc.)
@@ -24,11 +24,41 @@ module.exports = async (req, res) => {
     if (!url) return res.status(400).json({ error: 'URL é obrigatória' });
 
     try {
-      const response = await axios.get(`https://api.microlink.io/?url=${encodeURIComponent(url)}`);
-      const data = response.data.data;
-
-      // Extrair preço com suporte a múltiplas moedas
-      const precoInfo = extrairPreco(data.description || data.title || '');
+      // Extrair preço com extração detalhada desde a primeira tentativa
+      // 1. PRIMEIRO: Tentar fetch direto (extração detalhada com meta tags, seletores CSS, JSON-LD)
+      let precoInfo = null;
+      try {
+        precoInfo = await extrairPrecoDeURL(url, { enableDirectFetch: true, timeoutMs: 10000 });
+      } catch (error) {
+        console.warn('Erro ao fazer fetch direto:', error.message);
+      }
+      
+      // 2. Extrair dados da URL usando microlink (para título, imagem, etc.)
+      let response;
+      let data = { title: '', description: '', image: { url: '' }, url: url };
+      
+      try {
+        response = await axios.get(`https://api.microlink.io/?url=${encodeURIComponent(url)}`);
+        data = response.data.data;
+        
+        // Se ainda não encontrou preço, tentar extrair do HTML do Microlink
+        if (!precoInfo && data.html) {
+          // Tentar extrair de HTML (meta tags, seletores CSS, JSON-LD)
+          precoInfo = extrairPrecoDeHTML(data.html);
+          
+          // Se não encontrou em HTML, tentar extrair de código JavaScript
+          if (!precoInfo) {
+            precoInfo = extrairPrecoDeJS(data.html);
+          }
+        }
+      } catch (error) {
+        console.warn('Erro no Microlink:', error.message);
+      }
+      
+      // 3. Como último recurso, tentar extrair de texto normal
+      if (!precoInfo) {
+        precoInfo = extrairPreco(data.description || data.title || '');
+      }
 
       const novoProduto = {
         nome: data.title || 'Sem título',
